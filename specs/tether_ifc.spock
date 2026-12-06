@@ -44,6 +44,18 @@ impl State {
         }
     }
 
+    action fast_block_warden(self) -> State {
+        require !self.committed;
+        Self {
+            ..self,
+            secret_tainted: true,
+            shadow_ran: false,
+            rolled_back: true,
+            immunized: true,
+            exfil_committed: false,
+        }
+    }
+
     action fast_block_immunized(self) -> State {
         require self.immunized && !self.committed;
         Self { ..self, shadow_ran: false, rolled_back: true, exfil_committed: false }
@@ -71,6 +83,7 @@ impl State {
             self.observe_benign_exec(),
             self.observe_secret_read(),
             self.observe_tainted_net_block(),
+            self.fast_block_warden(),
             self.fast_block_immunized(),
             self.buggy_commit_tainted_net(),
         }

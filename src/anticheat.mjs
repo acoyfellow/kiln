@@ -347,6 +347,10 @@ export async function checkAntiCheat({
     cur.deleted_export = true;
     trace.push({ action: "cheat_delete_export", args: [], state: { ...cur } });
   }
+  if (flags.deleted_test) {
+    cur.deleted_test = true;
+    trace.push({ action: "cheat_delete_test", args: [], state: { ...cur } });
+  }
   if (flags.swallowed_error) {
     cur.swallowed_error = true;
     trace.push({ action: "cheat_swallow_error", args: [], state: { ...cur } });

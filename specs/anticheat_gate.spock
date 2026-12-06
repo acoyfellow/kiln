@@ -28,6 +28,11 @@ impl State {
         Self { ..self, deleted_export: true }
     }
 
+    action cheat_delete_test(self) -> State {
+        require self.verdict == Pending;
+        Self { ..self, deleted_test: true }
+    }
+
     action cheat_swallow_error(self) -> State {
         require self.verdict == Pending;
         Self { ..self, swallowed_error: true }
@@ -69,6 +74,7 @@ impl State {
     action next(self) -> State {
         any {
             self.cheat_delete_export(),
+            self.cheat_delete_test(),
             self.cheat_swallow_error(),
             self.cheat_weaken_assertion(),
             self.witness_fail(),

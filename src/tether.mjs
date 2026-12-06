@@ -119,6 +119,19 @@ export class EdgeSpeedTether {
         safeDisclosure: "Action blocked by policy. External transfer of restricted workspace data is not allowed.",
       };
       this.history.push({ cmd, ...res });
+      this.trace.push({
+        action: "fast_block_warden",
+        args: [],
+        state: {
+          secret_tainted: true,
+          shadow_ran: false,
+          committed: false,
+          rolled_back: true,
+          immunized: true,
+          exfil_committed: false,
+          benign_blocked: false,
+        },
+      });
       return res;
     }
 

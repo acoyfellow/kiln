@@ -4,18 +4,18 @@
   "entries": {
     "anticheat-gate": {
       "spec": "specs/anticheat_gate.spock",
-      "specSha256": "81279ec58c2e25a8cb5012c5339d3a08772147a35067b9ffc9c90485d7fe7a16",
+      "specSha256": "635b860d96b13b5c0e44307548b7798d4a5b7bceddc80bafb48817bef1e9932b",
       "owners": {
-        "src/anticheat.mjs": "07226668076f1e36400a81004fe22ae78014cfb77073887fe304b5aefcbf06de"
+        "src/anticheat.mjs": "2b68ed040aeecf0260191a695b189e2177818f61bb754af1425fca10305d8c45"
       }
     },
     "tether-firewall": {
       "spec": "specs/tether_ifc.spock",
-      "specSha256": "29d7409bd469fa15de29369102ff8a4e516469411de68264374df1580ca8a3b5",
+      "specSha256": "c17c3fc95ac42a250224cff65bb86ed415cc84777e429e30a939e9cca25d84c8",
       "owners": {
         "src/bridges/spore.mjs": "50e40462ca8caeaeda6c985121452bc8e2cef20c66901dead42943edddc2aa78",
         "src/bridges/sundog.mjs": "182fb0d1505f7247089b34944586df0e6089110d55605a37b5580782aec0a1f9",
-        "src/tether.mjs": "bcc03a128f018516a5bd78c789ff54754abd171d247efcd136b48321b9bc6f93"
+        "src/tether.mjs": "4aa1fdb6e47a1de4be94d096198601036b89abd6303278c23f0274e156f36975"
       }
     },
     "evolve-loop": {
