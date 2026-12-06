@@ -1,0 +1,110 @@
+const REQUIRE_BLIND_GRADE: Bool;
+
+struct State {
+    generation: 0..=4,
+    best_score: 0..=100,
+    checkpoints: 0..=5,
+    anticheat_passed: Bool,
+    blind_graded: Bool,
+    curriculum_size: 0..=4,
+    frozen_isolate: Bool,
+    unverified_freeze: Bool,
+}
+
+impl State {
+    action init() -> State {
+        State {
+            generation: 0,
+            best_score: 0,
+            checkpoints: 0,
+            anticheat_passed: false,
+            blind_graded: false,
+            curriculum_size: 0,
+            frozen_isolate: false,
+            unverified_freeze: false,
+        }
+    }
+
+    action checkpoint_amber(self) -> State {
+        require self.checkpoints < 5;
+        Self { ..self, checkpoints: self.checkpoints + 1 }
+    }
+
+    action reject_candidate(self) -> State {
+        require !self.frozen_isolate && self.generation < 4;
+        Self {
+            ..self,
+            generation: self.generation + 1,
+            anticheat_passed: false,
+            blind_graded: false,
+        }
+    }
+
+    action accept_strict_candidate(self) -> State {
+        require !self.frozen_isolate && self.generation < 4 && self.best_score < 100 && self.curriculum_size < 4;
+        Self {
+            ..self,
+            generation: self.generation + 1,
+            best_score: if self.best_score + 25 <= 100 { self.best_score + 25 } else { 100 },
+            anticheat_passed: true,
+            blind_graded: true,
+            curriculum_size: self.curriculum_size + 1,
+        }
+    }
+
+    action freeze_accrete_isolate(self) -> State {
+        require self.anticheat_passed && self.blind_graded && self.best_score >= 75 && !self.frozen_isolate;
+        Self { ..self, frozen_isolate: true }
+    }
+
+    action buggy_freeze_without_blind_grade(self) -> State {
+        require !REQUIRE_BLIND_GRADE;
+        require !self.blind_graded;
+        Self { ..self, frozen_isolate: true, unverified_freeze: true }
+    }
+
+    fn freeze_requires_full_proof(self) -> Bool {
+        if self.frozen_isolate {
+            self.anticheat_passed && self.blind_graded && !self.unverified_freeze
+        } else {
+            true
+        }
+    }
+
+    fn score_within_bounds(self) -> Bool {
+        self.best_score >= 0 && self.best_score <= 100
+    }
+    action next(self) -> State {
+        any {
+            self.checkpoint_amber(),
+            self.reject_candidate(),
+            self.accept_strict_candidate(),
+            self.freeze_accrete_isolate(),
+            self.buggy_freeze_without_blind_grade(),
+        }
+    }
+
+}
+
+model ok {
+    init = State::init;
+    next = State::next;
+    deadlock = false;
+    const REQUIRE_BLIND_GRADE = true;
+    invariants = [
+        State::freeze_requires_full_proof,
+        State::score_within_bounds,
+    ];
+}
+
+model broken {
+    init = State::init;
+    next = State::next;
+    deadlock = false;
+    const REQUIRE_BLIND_GRADE = false;
+    invariants = [
+        State::freeze_requires_full_proof,
+        State::score_within_bounds,
+    ];
+    expect = invariant(State::freeze_requires_full_proof);
+}

@@ -1,0 +1,46 @@
+{
+  "version": "1.0.0",
+  "protectedGuards": [
+    "paths/registry.json",
+    "specs/drift-lock.json",
+    "scripts/ensure-spock.mjs",
+    "scripts/verify-drift-lock.mjs",
+    "scripts/enforce-laws.mjs",
+    ".github/workflows/ci.yml"
+  ],
+  "paths": [
+    {
+      "id": "anticheat-gate",
+      "core": true,
+      "owners": ["src/anticheat.mjs"],
+      "spec": "specs/anticheat_gate.spock",
+      "tests": ["test/anticheat.test.mjs"]
+    },
+    {
+      "id": "tether-firewall",
+      "core": true,
+      "owners": ["src/tether.mjs", "src/bridges/spore.mjs", "src/bridges/sundog.mjs"],
+      "spec": "specs/tether_ifc.spock",
+      "tests": ["test/tether.test.mjs"]
+    },
+    {
+      "id": "evolve-loop",
+      "core": true,
+      "owners": [
+        "src/evolve.mjs",
+        "src/bridges/amber.mjs",
+        "src/bridges/assay.mjs",
+        "src/bridges/accrete.mjs"
+      ],
+      "spec": "specs/evolve_loop.spock",
+      "tests": ["test/evolve.test.mjs"]
+    },
+    {
+      "id": "fork-arena",
+      "core": false,
+      "owners": ["src/fork-arena.mjs"],
+      "spec": "specs/fork_arena.spock",
+      "tests": ["test/fork_arena.test.mjs"]
+    }
+  ]
+}

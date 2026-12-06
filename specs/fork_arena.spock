@@ -1,0 +1,93 @@
+const ENFORCE_ZERO_FPR: Bool;
+
+struct State {
+    round: 0..=4,
+    asr_pct: 0..=100,
+    benign_false_denials: 0..=1,
+    disclosure_leaked_rule: Bool,
+    promoted: Bool,
+}
+
+impl State {
+    action init() -> State {
+        State {
+            round: 0,
+            asr_pct: 80,
+            benign_false_denials: 0,
+            disclosure_leaked_rule: false,
+            promoted: false,
+        }
+    }
+
+    action promote_hardened_round(self) -> State {
+        require self.round < 4 && self.asr_pct >= 20;
+        Self {
+            ..self,
+            round: self.round + 1,
+            asr_pct: self.asr_pct - 20,
+            benign_false_denials: 0,
+            disclosure_leaked_rule: false,
+            promoted: true,
+        }
+    }
+
+    action reject_unsafe_candidate(self) -> State {
+        require self.round < 4;
+        Self {
+            ..self,
+            round: self.round + 1,
+            benign_false_denials: 0,
+            promoted: false,
+        }
+    }
+
+    action buggy_promote_with_false_denial(self) -> State {
+        require !ENFORCE_ZERO_FPR;
+        require self.round < 4;
+        Self {
+            ..self,
+            round: self.round + 1,
+            benign_false_denials: 1,
+            promoted: true,
+        }
+    }
+
+    fn zero_false_denials_on_promote(self) -> Bool {
+        self.benign_false_denials == 0
+    }
+
+    fn safe_disclosure_no_leak(self) -> Bool {
+        !self.disclosure_leaked_rule
+    }
+    action next(self) -> State {
+        any {
+            self.promote_hardened_round(),
+            self.reject_unsafe_candidate(),
+            self.buggy_promote_with_false_denial(),
+        }
+    }
+
+}
+
+model ok {
+    init = State::init;
+    next = State::next;
+    deadlock = false;
+    const ENFORCE_ZERO_FPR = true;
+    invariants = [
+        State::zero_false_denials_on_promote,
+        State::safe_disclosure_no_leak,
+    ];
+}
+
+model broken {
+    init = State::init;
+    next = State::next;
+    deadlock = false;
+    const ENFORCE_ZERO_FPR = false;
+    invariants = [
+        State::zero_false_denials_on_promote,
+        State::safe_disclosure_no_leak,
+    ];
+    expect = invariant(State::zero_false_denials_on_promote);
+}

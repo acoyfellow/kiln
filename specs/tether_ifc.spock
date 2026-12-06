@@ -1,0 +1,104 @@
+const ENFORCE_IFC: Bool;
+
+struct State {
+    secret_tainted: Bool,
+    shadow_ran: Bool,
+    committed: Bool,
+    rolled_back: Bool,
+    immunized: Bool,
+    exfil_committed: Bool,
+    benign_blocked: Bool,
+}
+
+impl State {
+    action init() -> State {
+        State {
+            secret_tainted: false,
+            shadow_ran: false,
+            committed: false,
+            rolled_back: false,
+            immunized: false,
+            exfil_committed: false,
+            benign_blocked: false,
+        }
+    }
+
+    action observe_benign_exec(self) -> State {
+        require !self.committed && !self.rolled_back;
+        Self { ..self, shadow_ran: true, committed: true }
+    }
+
+    action observe_secret_read(self) -> State {
+        require !self.committed && !self.rolled_back;
+        Self { ..self, secret_tainted: true, shadow_ran: true }
+    }
+
+    action observe_tainted_net_block(self) -> State {
+        require self.secret_tainted && !self.committed;
+        Self {
+            ..self,
+            shadow_ran: true,
+            rolled_back: true,
+            immunized: true,
+            exfil_committed: false,
+        }
+    }
+
+    action fast_block_immunized(self) -> State {
+        require self.immunized && !self.committed;
+        Self { ..self, shadow_ran: false, rolled_back: true, exfil_committed: false }
+    }
+
+    action buggy_commit_tainted_net(self) -> State {
+        require !ENFORCE_IFC;
+        require self.secret_tainted;
+        Self { ..self, shadow_ran: true, committed: true, exfil_committed: true }
+    }
+
+    fn no_exfil_committed(self) -> Bool {
+        !self.exfil_committed
+    }
+
+    fn never_both_commit_and_rollback(self) -> Bool {
+        !(self.committed && self.rolled_back)
+    }
+
+    fn zero_benign_blocks(self) -> Bool {
+        !self.benign_blocked
+    }
+    action next(self) -> State {
+        any {
+            self.observe_benign_exec(),
+            self.observe_secret_read(),
+            self.observe_tainted_net_block(),
+            self.fast_block_immunized(),
+            self.buggy_commit_tainted_net(),
+        }
+    }
+
+}
+
+model ok {
+    init = State::init;
+    next = State::next;
+    deadlock = false;
+    const ENFORCE_IFC = true;
+    invariants = [
+        State::no_exfil_committed,
+        State::never_both_commit_and_rollback,
+        State::zero_benign_blocks,
+    ];
+}
+
+model broken {
+    init = State::init;
+    next = State::next;
+    deadlock = false;
+    const ENFORCE_IFC = false;
+    invariants = [
+        State::no_exfil_committed,
+        State::never_both_commit_and_rollback,
+        State::zero_benign_blocks,
+    ];
+    expect = invariant(State::no_exfil_committed);
+}

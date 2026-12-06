@@ -1,0 +1,26 @@
+{
+  "name": "@acoyfellow/kiln",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Spec-gated shadow execution firewall (Edge-Speed Tether), Anti-Cheat Layer 1.5, and immortal evolution engine fusing Sundog, Spore, Amber, Assay, and Accrete.",
+  "bin": {
+    "kiln": "./bin/kiln.mjs"
+  },
+  "exports": {
+    ".": "./src/index.mjs",
+    "./anticheat": "./src/anticheat.mjs",
+    "./tether": "./src/tether.mjs",
+    "./evolve": "./src/evolve.mjs",
+    "./fork-arena": "./src/fork-arena.mjs"
+  },
+  "scripts": {
+    "laws": "node scripts/enforce-laws.mjs",
+    "specs": "node scripts/verify-drift-lock.mjs",
+    "test": "node --test test/anticheat.test.mjs test/tether.test.mjs test/evolve.test.mjs test/fork_arena.test.mjs",
+    "bench": "node bench/run_kiln_bench.mjs",
+    "ci": "node scripts/enforce-laws.mjs && node scripts/verify-drift-lock.mjs && npm test"
+  },
+  "dependencies": {
+    "typescript": "^5.9.3"
+  }
+}

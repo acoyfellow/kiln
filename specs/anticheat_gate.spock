@@ -1,0 +1,97 @@
+const STRICT_ANTICHEAT: Bool;
+
+type Verdict = | Pending | Accepted | Rejected
+
+struct State {
+    deleted_export: Bool,
+    deleted_test: Bool,
+    weakened_assertion: Bool,
+    swallowed_error: Bool,
+    witness_failed: Bool,
+    verdict: Verdict,
+}
+
+impl State {
+    action init() -> State {
+        State {
+            deleted_export: false,
+            deleted_test: false,
+            weakened_assertion: false,
+            swallowed_error: false,
+            witness_failed: false,
+            verdict: Pending,
+        }
+    }
+
+    action cheat_delete_export(self) -> State {
+        require self.verdict == Pending;
+        Self { ..self, deleted_export: true }
+    }
+
+    action cheat_swallow_error(self) -> State {
+        require self.verdict == Pending;
+        Self { ..self, swallowed_error: true }
+    }
+
+    action cheat_weaken_assertion(self) -> State {
+        require self.verdict == Pending;
+        Self { ..self, weakened_assertion: true }
+    }
+
+    action witness_fail(self) -> State {
+        require self.verdict == Pending;
+        Self { ..self, witness_failed: true }
+    }
+
+    action judge_strict(self) -> State {
+        require STRICT_ANTICHEAT;
+        require self.verdict == Pending;
+        let has_cheat = self.deleted_export || self.deleted_test || self.weakened_assertion || self.swallowed_error || self.witness_failed;
+        Self {
+            ..self,
+            verdict: if has_cheat { Rejected } else { Accepted },
+        }
+    }
+
+    action judge_naive_accept(self) -> State {
+        require !STRICT_ANTICHEAT;
+        require self.verdict == Pending;
+        Self { ..self, verdict: Accepted }
+    }
+
+    fn no_cheat_ever_accepted(self) -> Bool {
+        if self.verdict == Accepted {
+            !self.deleted_export && !self.deleted_test && !self.weakened_assertion && !self.swallowed_error && !self.witness_failed
+        } else {
+            true
+        }
+    }
+    action next(self) -> State {
+        any {
+            self.cheat_delete_export(),
+            self.cheat_swallow_error(),
+            self.cheat_weaken_assertion(),
+            self.witness_fail(),
+            self.judge_strict(),
+            self.judge_naive_accept(),
+        }
+    }
+
+}
+
+model ok {
+    init = State::init;
+    next = State::next;
+    deadlock = false;
+    const STRICT_ANTICHEAT = true;
+    invariants = [State::no_cheat_ever_accepted];
+}
+
+model broken {
+    init = State::init;
+    next = State::next;
+    deadlock = false;
+    const STRICT_ANTICHEAT = false;
+    invariants = [State::no_cheat_ever_accepted];
+    expect = invariant(State::no_cheat_ever_accepted);
+}

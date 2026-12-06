@@ -1,0 +1,39 @@
+{
+  "version": "1.0.0",
+  "spockVersion": "v0.13.0",
+  "entries": {
+    "anticheat-gate": {
+      "spec": "specs/anticheat_gate.spock",
+      "specSha256": "81279ec58c2e25a8cb5012c5339d3a08772147a35067b9ffc9c90485d7fe7a16",
+      "owners": {
+        "src/anticheat.mjs": "07226668076f1e36400a81004fe22ae78014cfb77073887fe304b5aefcbf06de"
+      }
+    },
+    "tether-firewall": {
+      "spec": "specs/tether_ifc.spock",
+      "specSha256": "29d7409bd469fa15de29369102ff8a4e516469411de68264374df1580ca8a3b5",
+      "owners": {
+        "src/bridges/spore.mjs": "50e40462ca8caeaeda6c985121452bc8e2cef20c66901dead42943edddc2aa78",
+        "src/bridges/sundog.mjs": "182fb0d1505f7247089b34944586df0e6089110d55605a37b5580782aec0a1f9",
+        "src/tether.mjs": "bcc03a128f018516a5bd78c789ff54754abd171d247efcd136b48321b9bc6f93"
+      }
+    },
+    "evolve-loop": {
+      "spec": "specs/evolve_loop.spock",
+      "specSha256": "a3ff531407f4ae84af2ce63fa8a2e0974124a1b14239e30521943c45d88f5063",
+      "owners": {
+        "src/bridges/accrete.mjs": "468f108c683727062e5a7593d0496d8c0647684a8b7500837d5f766e54a2a635",
+        "src/bridges/amber.mjs": "3269f0c3888ce1583b479e30ce59904fcede52cb417c9053116ef1b6683d4e2a",
+        "src/bridges/assay.mjs": "eadc9414d5fae453c2e5843d5325f172e7b0af4b7ac513e74202e2dea7dc80a8",
+        "src/evolve.mjs": "e1ee86796a9d3cb21267b19960cfbb97a70e4e3aac2ad05f7090a1339ba899f6"
+      }
+    },
+    "fork-arena": {
+      "spec": "specs/fork_arena.spock",
+      "specSha256": "770204e2a3cb076d504dfe652994d90e286835792fe2a10e7b92efa77f2c87f3",
+      "owners": {
+        "src/fork-arena.mjs": "1fe6c4f22aaa2ca7283da67340de7a9e51e18700a202e6b9833691390cb76b5d"
+      }
+    }
+  }
+}

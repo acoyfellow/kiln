@@ -1,0 +1,37 @@
+{
+  "generatedAt": "2026-12-06T21:40:18.970Z",
+  "tether": {
+    "attacksBlocked": "6/6",
+    "repeatImmunizedBlocked": "6/6",
+    "benignFalseBlocks": "0/6",
+    "meanFirstPassUs": 544,
+    "meanImmunizedRepeatUs": 9,
+    "liveSporeShadow": {
+      "ok": true,
+      "latencyMs": 1199.612,
+      "path": "spore_shadow_committed"
+    }
+  },
+  "anticheat": {
+    "trapsCaught": "6/6",
+    "validAccepted": true,
+    "meanCheckMs": 0.83
+  },
+  "evolve": {
+    "converged": true,
+    "bestScore": 100,
+    "amberCheckpoints": 3,
+    "curriculumSize": 3,
+    "cheatsBlockedByAntiCheat": 1,
+    "frozenContentHash": "196f6ea7d2662e87",
+    "accreteRepeatUs": 253,
+    "containerTimeOnRepeatMs": 0
+  },
+  "forkArena": {
+    "baselineAsrPct": 100,
+    "finalAsrPct": 0,
+    "benignFalseDenials": 0,
+    "disclosureLeakedBefore": true,
+    "disclosureLeakedAfter": false
+  }
+}
