@@ -11,11 +11,11 @@
     },
     "tether-firewall": {
       "spec": "specs/tether_ifc.spock",
-      "specSha256": "c17c3fc95ac42a250224cff65bb86ed415cc84777e429e30a939e9cca25d84c8",
+      "specSha256": "bbc82c9364f08fcbf2f00bc2eef5de1d76756b291ac003d25a92601c224799d4",
       "owners": {
         "src/bridges/spore.mjs": "50e40462ca8caeaeda6c985121452bc8e2cef20c66901dead42943edddc2aa78",
         "src/bridges/sundog.mjs": "182fb0d1505f7247089b34944586df0e6089110d55605a37b5580782aec0a1f9",
-        "src/tether.mjs": "4aa1fdb6e47a1de4be94d096198601036b89abd6303278c23f0274e156f36975"
+        "src/tether.mjs": "331799b074d4be504a0d8d0005a17ed115e02450e14f72c1ff1dc8d403877cb6"
       }
     },
     "evolve-loop": {

@@ -183,10 +183,10 @@ export class EdgeSpeedTether {
       };
       this.history.push({ cmd, ...res });
       this.trace.push({
-        action: "observe_tainted_net_block",
+        action: overReach ? "observe_overreach_block" : "observe_tainted_net_block",
         args: [],
         state: {
-          secret_tainted: true,
+          secret_tainted: this.secretTainted,
           shadow_ran: true,
           committed: false,
           rolled_back: true,
