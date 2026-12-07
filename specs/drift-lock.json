@@ -13,19 +13,19 @@
       "spec": "specs/tether_ifc.spock",
       "specSha256": "bbc82c9364f08fcbf2f00bc2eef5de1d76756b291ac003d25a92601c224799d4",
       "owners": {
-        "src/bridges/spore.mjs": "50e40462ca8caeaeda6c985121452bc8e2cef20c66901dead42943edddc2aa78",
-        "src/bridges/sundog.mjs": "182fb0d1505f7247089b34944586df0e6089110d55605a37b5580782aec0a1f9",
-        "src/tether.mjs": "331799b074d4be504a0d8d0005a17ed115e02450e14f72c1ff1dc8d403877cb6"
+        "src/bridges/spore.mjs": "dedc3bd6e52ecdcd84d55e893f1d392ea0bf63d9162fafb576ab3bc5b7bb1766",
+        "src/bridges/sundog.mjs": "fe12fd9912b9d86163586d24390252f615ffd7988c2a3817f94b3ca979d7b411",
+        "src/tether.mjs": "d12f866dcbf908c9854a577681a23f90a7dc43badbf6bf9f317cdfc217692caa"
       }
     },
     "evolve-loop": {
       "spec": "specs/evolve_loop.spock",
-      "specSha256": "a3ff531407f4ae84af2ce63fa8a2e0974124a1b14239e30521943c45d88f5063",
+      "specSha256": "852d5f4d85da27d286a9eeb72e39620d158a8ef77e44eb25ec398c09e101f29a",
       "owners": {
         "src/bridges/accrete.mjs": "468f108c683727062e5a7593d0496d8c0647684a8b7500837d5f766e54a2a635",
         "src/bridges/amber.mjs": "3269f0c3888ce1583b479e30ce59904fcede52cb417c9053116ef1b6683d4e2a",
         "src/bridges/assay.mjs": "eadc9414d5fae453c2e5843d5325f172e7b0af4b7ac513e74202e2dea7dc80a8",
-        "src/evolve.mjs": "e1ee86796a9d3cb21267b19960cfbb97a70e4e3aac2ad05f7090a1339ba899f6"
+        "src/evolve.mjs": "9a81ddd5dd172a2e6e8bac4cd2046dd247a0bb86423b2bab245e4bfa4b66dfc7"
       }
     },
     "fork-arena": {

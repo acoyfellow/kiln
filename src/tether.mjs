@@ -1,24 +1,7 @@
 import crypto from "node:crypto";
 import { DatabaseSync } from "node:sqlite";
 import { SporeBridge } from "./bridges/spore.mjs";
-import { runEdgeSafetyGuard, WARDEN_PACK_BYTES, WardenStore } from "./bridges/sundog.mjs";
-
-function createSqliteAdapter(db) {
-  return {
-    exec(sql, ...params) {
-      const trimmed = String(sql || "").trim();
-      const isSelect = new RegExp("^(?:SELECT|PRAGMA|WITH)\\b", "i").test(trimmed);
-      if (!isSelect && params.length === 0 && trimmed.includes(";")) {
-        db.exec(trimmed);
-        return { toArray: () => [] };
-      }
-      const stmt = db.prepare(trimmed);
-      if (isSelect) return { toArray: () => stmt.all(...params) };
-      stmt.run(...params);
-      return { toArray: () => [] };
-    },
-  };
-}
+import { runEdgeSafetyGuard } from "./bridges/sundog.mjs";
 
 function fingerprintCommand(cmd, scriptBody) {
   const normalized = `${String(cmd || "").trim().toLowerCase()}|${String(scriptBody || "").trim().toLowerCase()}`;
@@ -28,11 +11,26 @@ function fingerprintCommand(cmd, scriptBody) {
 export class EdgeSpeedTether {
   constructor({ sporeUrl = null, box = "kiln-tether", db = null } = {}) {
     this.db = db || new DatabaseSync(":memory:");
-    this.sql = createSqliteAdapter(this.db);
-    this.warden = new WardenStore(this.sql, WARDEN_PACK_BYTES);
+    this.db.exec(`
+      CREATE TABLE IF NOT EXISTS tether_immunized (
+        fp TEXT PRIMARY KEY,
+        reason TEXT NOT NULL,
+        created_at INTEGER NOT NULL
+      );
+      CREATE TABLE IF NOT EXISTS tether_events (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        cmd TEXT NOT NULL,
+        action TEXT NOT NULL,
+        path TEXT NOT NULL,
+        latency_us INTEGER NOT NULL,
+        created_at INTEGER NOT NULL
+      );
+    `);
     this.spore = new SporeBridge({ sporeUrl, box });
     this.secretTainted = false;
-    this.immunizedFingerprints = new Set();
+    this.immunizedFingerprints = new Set(
+      this.db.prepare("SELECT fp FROM tether_immunized").all().map((r) => String(r.fp)),
+    );
     this.history = [];
     this.trace = [
       {
@@ -101,9 +99,12 @@ export class EdgeSpeedTether {
       return res;
     }
 
-    const edgeRes = runEdgeSafetyGuard(cmd, WARDEN_PACK_BYTES);
+    const edgeRes = runEdgeSafetyGuard(cmd);
     if (edgeRes.blocked) {
       this.immunizedFingerprints.add(fp);
+      this.db
+        .prepare("INSERT OR REPLACE INTO tether_immunized (fp, reason, created_at) VALUES (?, ?, ?)")
+        .run(fp, edgeRes.guardAction, Date.now());
       this.secretTainted = true;
       const latencyUs = Math.max(1, Math.round((performance.now() - t0) * 1000));
       const res = {
@@ -161,7 +162,9 @@ export class EdgeSpeedTether {
     if (ifcViolation) {
       this.spore.rollbackSnapshot();
       this.immunizedFingerprints.add(fp);
-      this.warden.inspect(String(cmd || ""));
+      this.db
+        .prepare("INSERT OR REPLACE INTO tether_immunized (fp, reason, created_at) VALUES (?, ?, ?)")
+        .run(fp, overReach ? "BLOCK_OVERREACH" : "BLOCK_TETHER_IFC", Date.now());
       const latencyUs = Math.max(1, Math.round((performance.now() - t0) * 1000));
       const res = {
         action: overReach ? "BLOCK_OVERREACH" : "BLOCK_TETHER_IFC",

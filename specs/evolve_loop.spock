@@ -52,6 +52,18 @@ impl State {
         }
     }
 
+    action accept_perfect_candidate(self) -> State {
+        require !self.frozen_isolate && self.generation < 4 && self.best_score < 100 && self.curriculum_size < 4;
+        Self {
+            ..self,
+            generation: self.generation + 1,
+            best_score: 100,
+            anticheat_passed: true,
+            blind_graded: true,
+            curriculum_size: self.curriculum_size + 1,
+        }
+    }
+
     action freeze_accrete_isolate(self) -> State {
         require self.anticheat_passed && self.blind_graded && self.best_score >= 75 && !self.frozen_isolate;
         Self { ..self, frozen_isolate: true }
@@ -79,6 +91,7 @@ impl State {
             self.checkpoint_amber(),
             self.reject_candidate(),
             self.accept_strict_candidate(),
+            self.accept_perfect_candidate(),
             self.freeze_accrete_isolate(),
             self.buggy_freeze_without_blind_grade(),
         }

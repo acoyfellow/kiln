@@ -112,12 +112,13 @@ export async function runEvolutionLoop({
           score: bestScore,
           summary: genWinner.cand.note || `Verified improvement to ${bestScore}%`,
         });
-        specScore = Math.min(100, specScore + 25);
+        const hitPerfect = bestScore >= freezeThreshold;
+        specScore = hitPerfect ? 100 : Math.min(100, specScore + 25);
         specCurriculum = Math.min(4, specCurriculum + 1);
         lastAnticheatOk = true;
         lastBlindGraded = true;
         trace.push({
-          action: "accept_strict_candidate",
+          action: hitPerfect ? "accept_perfect_candidate" : "accept_strict_candidate",
           args: [],
           state: {
             generation: gen,

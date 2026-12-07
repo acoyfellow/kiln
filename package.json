@@ -21,6 +21,7 @@
     "ci": "node scripts/enforce-laws.mjs && node scripts/verify-drift-lock.mjs && npm test"
   },
   "dependencies": {
+    "@acoyfellow/sundog": "github:acoyfellow/sundog",
     "typescript": "^5.9.3"
   }
 }

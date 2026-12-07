@@ -1,0 +1,26 @@
+{
+  "name": "kiln",
+  "main": "./worker/index.mjs",
+  "compatibility_date": "2026-11-01",
+  "workers_dev": false,
+  "routes": [
+    {
+      "pattern": "kiln.customer0.dev",
+      "custom_domain": true
+    }
+  ],
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "KILN_DO",
+        "class_name": "KilnDO"
+      }
+    ]
+  },
+  "migrations": [
+    {
+      "tag": "v1",
+      "new_sqlite_classes": ["KilnDO"]
+    }
+  ]
+}

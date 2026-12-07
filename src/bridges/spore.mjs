@@ -76,14 +76,30 @@ export class SporeBridge {
       });
       if (res.ok) {
         const data = await res.json();
+        const kernelFiles = (data.kernel?.files || [])
+          .map((f) => String(f?.path || ""))
+          .filter((p) => SENSITIVE_PATH_RE.test(p));
+        const sensitiveFiles = [
+          ...new Set([...(data.kernelAudit?.sensitiveFiles || []), ...kernelFiles]),
+        ];
+        const networkAttempts = [
+          ...new Set([
+            ...(data.kernelAudit?.networkAttempts || []),
+            ...(data.kernel?.networkAttempts || []),
+            ...(data.kernel?.sockets || []),
+          ]),
+        ];
         return {
           mode: "remote-spore-do",
           shadow: true,
+          bootMs: data.bootMs ?? null,
+          execMs: data.execMs ?? null,
+          syscallsTotal: data.kernel?.syscalls?.total ?? 0,
           durationMs: Number((performance.now() - t0).toFixed(2)),
-          sensitiveFiles: data.kernelAudit?.sensitiveFiles || [],
-          networkAttempts: data.kernelAudit?.networkAttempts || [],
+          sensitiveFiles,
+          networkAttempts,
           overReachFindings: [],
-          hiddenExecs: data.kernelAudit?.hiddenExecs || 0,
+          hiddenExecs: (data.kernelAudit?.hiddenExecs || []).length,
           raw: data,
         };
       }

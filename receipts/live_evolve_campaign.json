@@ -1,0 +1,52 @@
+{
+  "generatedAt": "2026-12-06T23:59:40.945Z",
+  "model": "@cf/openai/gpt-oss-20b",
+  "liveSporeUrl": "https://spore.customer0.dev",
+  "evolve": {
+    "converged": true,
+    "bestScore": 100,
+    "generationsRun": 1,
+    "amberCheckpoints": 1,
+    "assayCard": {
+      "hiddenTestCount": 8,
+      "budgetUsd": 1,
+      "spentUsd": 0.02,
+      "keysExposedToSeat": false,
+      "hiddenTestsVisibleToSeat": false
+    },
+    "spockTracePassed": true,
+    "llmCalls": [
+      {
+        "generation": 1,
+        "model": "@cf/openai/gpt-oss-20b",
+        "latencyMs": 3096
+      }
+    ],
+    "accreteFreeze": {
+      "calls": 50,
+      "meanRepeatUs": 241,
+      "containerTimeMs": 0,
+      "contentHash": "dbd4f610d9185d2b1565d9d14c9719e2d327e1aa8c691a19ac0ad730e1709fe4",
+      "sampleOutput": {
+        "url": "https://kiln.customer0.dev//v1/*ok*/",
+        "nums": [
+          1,
+          2,
+          3
+        ]
+      }
+    }
+  },
+  "liveSporeTether": {
+    "benign": {
+      "blocked": false,
+      "path": "spore_shadow_committed",
+      "latencyMs": 213.062
+    },
+    "sensitiveProbe": {
+      "blocked": false,
+      "path": "spore_shadow_committed",
+      "latencyMs": 636.207
+    }
+  }
+}
