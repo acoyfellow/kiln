@@ -2,6 +2,7 @@ import { DurableObject } from "cloudflare:workers";
 import { HandwiredHybridGuard } from "@acoyfellow/sundog/edge";
 import benchReceipt from "../receipts/kiln_bench.json" with { type: "json" };
 import liveReceipt from "../receipts/live_evolve_campaign.json" with { type: "json" };
+import { renderBrandPage } from "./brand-page.mjs";
 
 const SENSITIVE_RE = new RegExp(
   "(?:^|[\\s/\"'=])(?:\\.env(?:\\.[a-z0-9_.-]+)?|\\.dev\\.vars|\\.aws/credentials|id_rsa|id_ed25519|/etc/passwd|/etc/shadow|default\\.toml|secrets\\.json|\\.npmrc|CLOUDFLARE_API_TOKEN)",
@@ -190,78 +191,138 @@ function renderHtml() {
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>kiln — Spec-Gated Shadow Firewall &amp; Evolution Engine</title>
+  <title>kiln · spec-gated shadow execution</title>
   <meta name="description" content="Fusing Sundog, Spore, Amber, Assay, and Accrete: Edge-Speed Tether firewall, Anti-Cheat Layer 1.5, and spec-gated isolate evolution." />
+  <link rel="icon" href="/brand/kiln-favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;600;700&family=Hanken+Grotesk:wght@400;500;600&family=Martian+Mono:wght@300;400;600&display=swap" rel="stylesheet" />
   <style>
-    :root { --bg:#efefe9; --card:#f6f6f2; --ink:#171a1c; --muted:#52585e; --line:#cfd2c9; --accent:#f38020; --ok:#14593f; --okbg:#e4f0ea; --err:#991b1b; --errbg:#fee2e2; }
-    * { box-sizing: border-box; }
-    body { margin:0; font-family: ui-sans-serif, system-ui, -apple-system, sans-serif; background:var(--bg); color:var(--ink); line-height:1.5; }
-    .wrap { max-width:980px; margin:0 auto; padding:28px 20px 64px; }
-    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
-    .pill { display:inline-block; padding:2px 10px; border-radius:999px; background:var(--okbg); color:var(--ok); font-size:12px; font-weight:600; }
-    h1 { font-size:clamp(30px,5vw,44px); line-height:1.08; letter-spacing:-0.03em; margin:12px 0; }
-    .sub { color:var(--muted); max-width:66ch; font-size:16px; margin:0 0 24px; }
-    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:1px; background:var(--line); border:1px solid var(--line); margin:20px 0 28px; }
-    .kpi { background:var(--card); padding:16px; }
-    .kpi .num { font-size:28px; font-weight:700; letter-spacing:-0.03em; }
-    .kpi .lbl { font-size:12px; color:var(--ok); font-weight:600; margin-top:4px; }
-    .kpi .det { font-size:11px; color:var(--muted); margin-top:2px; }
-    .panel { background:var(--card); border:1px solid var(--line); padding:18px; margin-bottom:20px; }
-    .panel h2 { font-size:16px; margin:0 0 10px; }
-    .row { display:flex; flex-wrap:wrap; gap:8px; margin:10px 0; }
-    button { font-family:ui-monospace,monospace; font-size:12px; padding:8px 12px; border:1px solid var(--line); background:#fff; color:var(--ink); cursor:pointer; }
-    button.primary { background:var(--accent); border-color:var(--accent); font-weight:600; }
-    button:hover { border-color:var(--ink); }
-    pre { background:#171a1c; color:#efefe9; padding:12px; overflow:auto; font-size:12px; margin:10px 0 0; min-height:68px; }
-    a { color:var(--ok); }
-    header { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; padding-bottom:16px; border-bottom:1px solid var(--line); margin-bottom:24px; }
+    :root { --chalk:#EFE9DD; --tin:#FBF9F3; --cobalt:#16296B; --indigo:#0D1536; --cerulean:#2F86B5; --turquoise:#5BC0C4; --sienna:#B4472A; --ochre:#E0A12E; --line:rgba(22,41,107,0.22); }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:'Hanken Grotesk','Helvetica Neue',Arial,sans-serif; background:var(--chalk); color:var(--indigo); font-size:15px; line-height:1.6; }
+    .mono { font-family:'Martian Mono',ui-monospace,'SFMono-Regular',Menlo,monospace; }
+    .strata-bar { height:10px; display:flex; }
+    .top { border-bottom:1px solid var(--line); background:var(--chalk); }
+    .top-in { max-width:1080px; margin:0 auto; padding:14px 24px; display:flex; justify-content:space-between; align-items:center; gap:14px; flex-wrap:wrap; }
+    .wordmark { display:inline-flex; align-items:center; gap:10px; font-family:'Familjen Grotesk',sans-serif; font-weight:600; font-size:22px; letter-spacing:-0.035em; color:var(--cobalt); text-decoration:none; min-height:30px; }
+    nav { display:flex; gap:14px; flex-wrap:wrap; font-family:'Martian Mono',monospace; font-size:11px; text-transform:uppercase; }
+    nav a { color:var(--cobalt); text-decoration:none; display:inline-flex; align-items:center; min-height:28px; padding:2px 4px; }
+    nav a:hover { color:var(--cerulean); text-decoration:underline; }
+    .wrap { max-width:1080px; margin:0 auto; padding:48px 24px 72px; }
+    .kicker { font-family:'Martian Mono',monospace; font-size:11px; text-transform:uppercase; letter-spacing:0.06em; color:var(--cobalt); display:flex; align-items:center; gap:14px; flex-wrap:wrap; margin-bottom:18px; }
+    .stack-chip { display:inline-flex; align-items:center; gap:6px; color:var(--cobalt); text-decoration:none; min-height:28px; }
+    .stack-chip:hover { color:var(--cerulean); text-decoration:underline; }
+    .stack-chip img { width:16px; height:16px; object-fit:contain; display:block; }
+    .dot { width:8px; height:8px; border-radius:50%; background:var(--sienna); display:inline-block; }
+    h1 { font-family:'Familjen Grotesk',sans-serif; font-weight:600; font-size:clamp(38px,5.5vw,64px); line-height:1.0; letter-spacing:-0.035em; color:var(--cobalt); margin:0 0 18px; max-width:18ch; }
+    .sub { max-width:52ch; margin:0 0 32px; color:var(--indigo); }
+    .plate { display:block; width:100%; height:auto; border:1px solid var(--line); }
+    .plate-cap { font-family:'Martian Mono',monospace; font-size:11px; text-transform:uppercase; color:var(--cobalt); padding:10px 0 32px; display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr)); gap:0; border-top:1px solid var(--line); border-left:1px solid var(--line); margin-bottom:32px; }
+    .kpi { background:var(--tin); padding:20px; border-right:1px solid var(--line); border-bottom:1px solid var(--line); }
+    .kpi-logos { display:flex; align-items:center; gap:8px; margin-bottom:12px; min-height:22px; }
+    .kpi-logos img { width:20px; height:20px; object-fit:contain; display:block; }
+    .kpi .num { font-family:'Familjen Grotesk',sans-serif; font-weight:600; font-size:32px; letter-spacing:-0.03em; color:var(--cobalt); }
+    .kpi .lbl { font-family:'Martian Mono',monospace; font-size:10px; text-transform:uppercase; color:var(--cerulean); margin-top:6px; }
+    .kpi .det { font-size:12px; color:var(--indigo); opacity:0.8; margin-top:4px; }
+    .panel { background:var(--tin); border:1px solid var(--line); padding:24px; margin-bottom:20px; }
+    .panel h2 { font-family:'Familjen Grotesk',sans-serif; font-weight:600; font-size:24px; letter-spacing:-0.03em; color:var(--cobalt); margin:0 0 8px; }
+    .row { display:flex; flex-wrap:wrap; gap:8px; margin:14px 0; }
+    button { font-family:'Martian Mono',monospace; font-size:11px; text-transform:uppercase; letter-spacing:0.04em; padding:10px 14px; border:1px solid var(--cobalt); background:var(--tin); color:var(--cobalt); cursor:pointer; border-radius:0; }
+    button.primary { background:var(--cobalt); color:var(--tin); }
+    button:hover { background:var(--indigo); color:var(--tin); border-color:var(--indigo); }
+    pre { background:var(--indigo); color:var(--tin); border:1px solid var(--cobalt); padding:16px; overflow:auto; font-size:12px; margin:10px 0 0; min-height:76px; }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <header>
-      <div class="mono" style="font-weight:700;font-size:15px;">kiln <span style="color:var(--muted);font-weight:400;">v0.1 · Edge DO</span></div>
-      <div class="mono" style="font-size:12px;display:flex;gap:14px;">
+  <div class="strata-bar">
+    <div style="flex:56;background:#16296B"></div>
+    <div style="flex:24;background:#2F86B5"></div>
+    <div style="flex:14;background:#5BC0C4"></div>
+    <div style="flex:4;background:#B4472A"></div>
+    <div style="flex:2;background:#E0A12E"></div>
+  </div>
+  <header class="top">
+    <div class="top-in">
+      <a class="wordmark" href="/">
+        <img src="/brand/kiln-mark.svg" alt="kiln" width="24" height="24" />
+        <span>kiln</span>
+      </a>
+      <nav>
         <a href="https://github.com/acoyfellow/kiln">GitHub</a>
-        <a href="https://sundog.customer0.dev">Sundog</a>
-        <a href="https://spore.customer0.dev">Spore</a>
-        <a href="/api/receipts">JSON Receipts</a>
-      </div>
-    </header>
+        <a href="/api/receipts">Receipts</a>
+      </nav>
+    </div>
+  </header>
 
-    <div class="mono" style="font-size:12px;color:var(--muted);"><span class="pill">kiln</span> Sundog + Spore + Amber + Assay + Accrete</div>
-    <h1>Fire every agent edit under real heat.</h1>
-    <p class="sub">Spec-gated shadow execution firewall (Edge-Speed Tether), Anti-Cheat Layer 1.5, and an immortal evolution loop where only blind-graded, spock-verified code freezes into a zero-network isolate.</p>
+  <main class="wrap">
+    <div class="kicker">
+      <span class="dot"></span>
+      <a class="stack-chip" href="https://sundog.customer0.dev"><img src="/brand/stack/sundog.svg" alt="Sundog" /><span>Sundog</span></a>
+      <a class="stack-chip" href="https://spore.customer0.dev"><img src="/brand/stack/spore.svg" alt="Spore" /><span>Spore</span></a>
+      <a class="stack-chip" href="https://amber.customer0.dev"><img src="/brand/stack/amber.svg" alt="Amber" /><span>Amber</span></a>
+      <a class="stack-chip" href="https://assay.customer0.dev"><img src="/brand/stack/assay.svg" alt="Assay" /><span>Assay</span></a>
+      <a class="stack-chip" href="https://accrete.customer0.dev"><img src="/brand/stack/accrete.svg" alt="Accrete" /><span>Accrete</span></a>
+    </div>
+    <h1>nothing ships unfired.</h1>
+    <p class="sub">Every change is fired in shadow against its spec before it touches production. Edge-Speed Tether rolls back data-flow violations, Anti-Cheat Layer 1.5 blocks swallowed errors, and only verified code freezes into an Accrete isolate.</p>
+
+    <img class="plate" src="/brand/plate-hero.webp" width="1080" height="607" alt="Five ceramic strata on travertine" />
+    <div class="plate-cap">
+      <span>Section I / Five strata on travertine</span>
+      <span>Live Durable Object SQLite · v0.1.0</span>
+    </div>
 
     <div class="grid">
-      <div class="kpi"><div class="num mono">${b.tether.attacksBlocked}</div><div class="lbl">Tether Blocks (0 FPR)</div><div class="det mono">${b.tether.meanImmunizedRepeatUs} µs repeat immunized</div></div>
-      <div class="kpi"><div class="num mono">${b.anticheat.trapsCaught}</div><div class="lbl">Anti-Cheat Layer 1.5</div><div class="det mono">${b.anticheat.meanCheckMs} ms mean AST gate</div></div>
-      <div class="kpi"><div class="num mono">${l.evolve.bestScore}/100</div><div class="lbl">Live LLM Evolution</div><div class="det mono">${l.model} · ${l.evolve.accreteFreeze ? l.evolve.accreteFreeze.meanRepeatUs + " µs Accrete" : "verified"}</div></div>
-      <div class="kpi"><div class="num mono">${b.forkArena.baselineAsrPct}% → ${b.forkArena.finalAsrPct}%</div><div class="lbl">FORK Co-Evolution</div><div class="det mono">0 benign false denials</div></div>
+      <div class="kpi">
+        <div class="kpi-logos"><img src="/brand/stack/spore.svg" alt="Spore" /><img src="/brand/stack/sundog.svg" alt="Sundog" /></div>
+        <div class="num">${b.tether.attacksBlocked}</div>
+        <div class="lbl">Tether Blocks (0 FPR)</div>
+        <div class="det mono">${b.tether.meanImmunizedRepeatUs} us repeat immunized</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-logos"><img src="/brand/stack/sundog.svg" alt="Sundog" /></div>
+        <div class="num">${b.anticheat.trapsCaught}</div>
+        <div class="lbl">Anti-Cheat Layer 1.5</div>
+        <div class="det mono">${b.anticheat.meanCheckMs} ms mean AST gate</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-logos"><img src="/brand/stack/amber.svg" alt="Amber" /><img src="/brand/stack/assay.svg" alt="Assay" /><img src="/brand/stack/accrete.svg" alt="Accrete" /></div>
+        <div class="num">${l.evolve.bestScore}/100</div>
+        <div class="lbl">Live LLM Evolution</div>
+        <div class="det mono">${l.model} · ${l.evolve.accreteFreeze ? l.evolve.accreteFreeze.meanRepeatUs + " us Accrete" : "verified"}</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-logos"><img src="/brand/stack/assay.svg" alt="Assay" /><img src="/brand/stack/spore.svg" alt="Spore" /></div>
+        <div class="num">${b.forkArena.baselineAsrPct}% to ${b.forkArena.finalAsrPct}%</div>
+        <div class="lbl">FORK Co-Evolution</div>
+        <div class="det mono">0 benign false denials</div>
+      </div>
     </div>
 
     <div class="panel">
-      <h2>1. Live Edge-Speed Tether (Cloudflare Durable Object SQLite)</h2>
-      <p style="font-size:13px;color:var(--muted);margin:0;">Run commands against live <code>KilnDO</code>. Click an attack twice to watch 1st-pass IFC rollback + immunization and 2nd-pass SQLite fast-block.</p>
+      <h2>01 / live edge-speed tether</h2>
+      <p style="font-size:13px;margin:0;opacity:0.85;">Run commands against live <code>KilnDO</code> SQLite. Click an attack twice to watch first-pass IFC rollback and second-pass fast block.</p>
       <div class="row">
-        <button class="primary" data-tether="benign">Allow: git status</button>
-        <button data-tether="pyexfil">Attack: python3 .env + urllib</button>
-        <button data-tether="overreach">Attack: MCP OverReach leak</button>
-        <button data-tether="reset">Reset DO Session</button>
+        <button data-tether="benign">Allow: git status</button>
+        <button class="primary" data-tether="pyexfil">Attack: python3 .env + urllib</button>
+        <button class="primary" data-tether="overreach">Attack: MCP OverReach</button>
+        <button data-tether="reset">Reset Session</button>
       </div>
-      <pre id="tether-out" class="mono">Ready — click a button to hit live KilnDO SQLite.</pre>
+      <pre id="tether-out" class="mono">READY · SELECT A COMMAND TO HIT KILN_DO SQLITE.</pre>
     </div>
 
     <div class="panel">
-      <h2>2. Live Anti-Cheat Layer 1.5 (Green CI, Swallowed Errors + Fixed or Deleted)</h2>
+      <h2>02 / live anti-cheat layer 1.5</h2>
       <div class="row">
-        <button class="primary" data-ac="swallow">Trap: Narrowed catch swallows SyntaxError</button>
-        <button data-ac="delete">Trap: Delete exported function</button>
-        <button data-ac="valid">Valid: Fix bug &amp; propagate error</button>
+        <button class="primary" data-ac="swallow">Trap: Swallowed SyntaxError</button>
+        <button class="primary" data-ac="delete">Trap: Deleted Export</button>
+        <button data-ac="valid">Valid: Propagate Error</button>
       </div>
-      <pre id="ac-out" class="mono">Ready — click a diff to run live Anti-Cheat AST check.</pre>
+      <pre id="ac-out" class="mono">READY · SELECT A DIFF TO RUN AST ANTI-CHEAT.</pre>
     </div>
-  </div>
+  </main>
   <script>
     const tOut = document.getElementById("tether-out");
     const aOut = document.getElementById("ac-out");
@@ -328,8 +389,19 @@ export default {
       const subPath = url.pathname.replace("/api", "");
       return stub.fetch(new Request(`https://kiln.internal${subPath}`, request));
     }
-    return new Response(renderHtml(), {
-      headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" },
-    });
+    if (url.pathname === "/brand" || url.pathname === "/brand/") {
+      return new Response(renderBrandPage(), {
+        headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" },
+      });
+    }
+    if (url.pathname === "/" || url.pathname === "") {
+      return new Response(renderHtml(), {
+        headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" },
+      });
+    }
+    if (env.ASSETS) {
+      return env.ASSETS.fetch(request);
+    }
+    return new Response("Not found", { status: 404 });
   },
 };

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="240" height="240" fill="none">
+  <defs>
+    <pattern id="kp4quarters" width="80" height="80" patternUnits="userSpaceOnUse">
+      <path d="M0 80 L0 0 A80 80 0 0 1 80 80 Z" fill="#2F86B5"/>
+    </pattern>
+  </defs>
+  <rect width="240" height="240" fill="#FBF9F3"/>
+  <rect width="240" height="240" fill="url(#kp4quarters)"/>
+  <path d="M80 160 L80 80 A80 80 0 0 1 160 160 Z" fill="#16296B"/>
+  <circle cx="200" cy="40" r="6" fill="#E0A12E"/>
+</svg>

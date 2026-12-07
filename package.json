@@ -16,6 +16,8 @@
   "scripts": {
     "laws": "node scripts/enforce-laws.mjs",
     "specs": "node scripts/verify-drift-lock.mjs",
+    "build:brand": "node scripts/build-brand.mjs",
+    "dev": "wrangler dev --local --ip 127.0.0.1 --port 8797",
     "test": "node --test test/anticheat.test.mjs test/tether.test.mjs test/evolve.test.mjs test/fork_arena.test.mjs",
     "bench": "node bench/run_kiln_bench.mjs",
     "ci": "node scripts/enforce-laws.mjs && node scripts/verify-drift-lock.mjs && npm test"

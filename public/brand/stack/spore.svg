@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <style>
+    .sp-body {
+      transform-origin: 256px 256px;
+      animation: sp-breathe 6.4s ease-in-out infinite;
+    }
+    .sp-eyes {
+      transform-origin: 346px 192px;
+      animation: sp-glance 7.2s ease-in-out infinite;
+    }
+    .sp-eye {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: sp-blink 4.6s ease-in-out infinite;
+    }
+    @keyframes sp-breathe {
+      0%, 100% { transform: rotate(0deg) scale(1); }
+      50% { transform: rotate(-2.2deg) scale(1.015); }
+    }
+    @keyframes sp-glance {
+      0%, 18%, 100% { transform: translate(0px, 0px); }
+      28%, 46% { transform: translate(8px, -5px); }
+      56%, 76% { transform: translate(-7px, 4px); }
+      86% { transform: translate(3px, -2px); }
+    }
+    @keyframes sp-blink {
+      0%, 44%, 49%, 92%, 97%, 100% { transform: scaleY(1); }
+      46.5% { transform: scaleY(0.08); }
+      94.5% { transform: scaleY(0.1); }
+    }
+  </style>
+  <g class="sp-body">
+    <path d="M 248.65 56.14 A 200 200 0 1 0 453.82 285.45 A 156 156 0 0 1 248.65 56.14 Z" fill="#22C55E"/>
+    <g class="sp-eyes">
+      <circle class="sp-eye" cx="305.6" cy="190.4" r="24.8" fill="#84FF4E"/>
+      <circle class="sp-eye" cx="379.2" cy="227.2" r="20.0" fill="#4ADE80"/>
+      <circle class="sp-eye" cx="361.6" cy="131.2" r="12.0" fill="#14B8A6"/>
+    </g>
+  </g>
+</svg>

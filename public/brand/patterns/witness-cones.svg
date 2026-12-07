@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="240" height="240" fill="none">
+  <defs>
+    <pattern id="kp3cones" width="60" height="80" patternUnits="userSpaceOnUse">
+      <path d="M10 70 L10 20 L50 70 Z" fill="#16296B"/>
+    </pattern>
+  </defs>
+  <rect width="240" height="240" fill="#EFE9DD"/>
+  <rect width="240" height="240" fill="url(#kp3cones)"/>
+  <path d="M130 150 L130 100 L170 150 Z" fill="#B4472A"/>
+</svg>

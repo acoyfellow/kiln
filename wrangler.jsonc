@@ -9,6 +9,11 @@
       "custom_domain": true
     }
   ],
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "run_worker_first": ["/", "/brand", "/health", "/api/*"]
+  },
   "durable_objects": {
     "bindings": [
       {

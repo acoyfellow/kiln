@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 80" width="280" height="80" fill="none">
+  <rect width="280" height="80" fill="#16296B"/>
+  <g transform="translate(8, 8)">
+    <rect x="12" y="8" width="12" height="48" fill="#EFE9DD"/>
+    <path d="M28 32 L28 8 A24 24 0 0 1 52 32 Z" fill="#5BC0C4"/>
+    <path d="M28 36 L48 56 L28 56 Z" fill="#EFE9DD"/>
+    <circle cx="49" cy="43" r="5" fill="#E0A12E"/>
+  </g>
+  <text x="84" y="56" font-family="'Familjen Grotesk', 'Helvetica Neue', Arial, sans-serif" font-size="46" font-weight="600" letter-spacing="-1.6" fill="#FBF9F3">kiln</text>
+</svg>
